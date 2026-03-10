@@ -1,0 +1,37 @@
+import pandas as pd
+import json
+
+df_tr = pd.read_csv('cleaned_and_translated_recipe_data.csv')
+
+training_data = []
+
+for index, row in df_tr.iterrows():
+   
+    ingredients_tr = row['Ingredients_TR']
+    title_tr = row['Title_TR']
+    instructions_tr = row['Instructions_TR']
+
+
+    prompt_text = (
+        f"Elimde şu malzemeler var: {ingredients_tr}. Lütfen bu malzemelerle yapabileceğim bir yemek öner."
+    )
+
+
+    completion_text = (
+        f"Önerilen yemek: {title_tr}. "
+        f"Tarif Talimatları: {instructions_tr}"
+    )
+
+    training_data.append({
+        "prompt": prompt_text,
+       
+        "completion": completion_text + "###" 
+    })
+
+
+output_jsonl_file = 'llm_turkish_training_data.jsonl'
+with open(output_jsonl_file, 'w', encoding='utf-8') as f:
+    for entry in training_data:
+        f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+
+print(f"\n✅ Türkçe LLM eğitim verisi ('{output_jsonl_file}') başarıyla oluşturuldu.")
